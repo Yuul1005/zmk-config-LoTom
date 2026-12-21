@@ -39,6 +39,19 @@
       };
     };
 
+    combos {
+        compatible = "zmk,combos";
+
+        // K + L を同時押しでマウスレイヤー(1)をトグル
+        // マウスレイヤー中にもう一度 K + L で抜ける（トラックボール操作後は400msで自動的に抜ける）
+        mouse_layer_combo {
+            timeout-ms = <30>;
+            key-positions = <23 24>;
+            layers = <0 1>;
+            bindings = <&tog 1>;
+        };
+    };
+
     keymap: keymap {
         compatible = "zmk,keymap";
 
