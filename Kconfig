@@ -1,1 +1,27 @@
 # LoTom user-config module Kconfig entry point.
+
+config LOTOM_MOUSE_KEY_EXTEND
+    bool "Extend the auto mouse layer after a mouse key is pressed"
+    depends on ZMK_RUNTIME_INPUT_PROCESSOR
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+    help
+      While a mouse key (&mkp) is held, keep the auto mouse (temp) layer of
+      mouse_runtime_input_processor active. After the last mouse key is
+      released, keep it for LOTOM_MOUSE_KEY_EXTEND_MS more. Pressing a key
+      that is transparent on the mouse layer ends the extension at once.
+
+if LOTOM_MOUSE_KEY_EXTEND
+
+config LOTOM_MOUSE_KEY_EXTEND_MS
+    int "Time to keep the mouse layer after releasing a mouse key (ms)"
+    default 2000
+
+config LOTOM_MOUSE_KEY_EXTEND_LAYER
+    int "Auto mouse layer index"
+    default 1
+
+config LOTOM_MOUSE_KEY_EXTEND_IDLE_MS
+    int "Do not end the extension while the trackball moved within this time (ms)"
+    default 400
+
+endif
