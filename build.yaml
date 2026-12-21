@@ -28,3 +28,13 @@ include:
   - board: xiao_ble//zmk
     shield: settings_reset
     artifact-name: settings_reset
+  # DYA Studio diagnostics / development builds (kscan diagnostics, devtool,
+  # Zephyr setting expose, Studio RPC perf). Flash both halves when diagnosing.
+  - board: xiao_ble//zmk
+    shield: lotom_R tom_oled
+    snippet: lotom_develop_peripheral
+    artifact-name: lotom_R+tom_oled_develop
+  - board: xiao_ble//zmk
+    shield: lotom_L tom_oled
+    snippet: studio-rpc-usb-uart;lotom_develop_central
+    artifact-name: lotom_L+tom_oled_develop
