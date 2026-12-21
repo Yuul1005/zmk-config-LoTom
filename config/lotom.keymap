@@ -42,12 +42,13 @@
     combos {
         compatible = "zmk,combos";
 
-        // K + L を同時押ししている間だけマウスレイヤー(1)に入る
-        mouse_layer_combo {
+        // K + L を同時押ししている間だけスクロールレイヤー(2)に入る
+        // カーソル移動直後（オートマウスのレイヤー1中）でも効くよう layers に 1 も含める
+        scroll_layer_combo {
             timeout-ms = <30>;
             key-positions = <23 24>;
-            layers = <0>;
-            bindings = <&mo 1>;
+            layers = <0 1>;
+            bindings = <&mo 2>;
         };
     };
 
