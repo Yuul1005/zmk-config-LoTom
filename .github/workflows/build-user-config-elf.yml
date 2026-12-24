@@ -148,6 +148,25 @@ jobs:
           fi
         if: ${{ !cancelled() }}
 
+      - name: Crash address lookup
+        if: always()
+        shell: bash {0}
+        run: |
+          ELF="${{ env.build_dir }}/zephyr/zmk.elf"
+          [ -f "$ELF" ] || exit 0
+          PFX=$(ls -d /opt/zephyr-sdk*/arm-zephyr-eabi/bin 2>/dev/null | head -1)
+          A2L=$(ls $PFX/*addr2line 2>/dev/null | head -1); [ -n "$A2L" ] || A2L=$(command -v arm-none-eabi-addr2line)
+          OBJ=$(ls $PFX/*objdump 2>/dev/null | head -1); [ -n "$OBJ" ] || OBJ=$(command -v arm-none-eabi-objdump)
+          NM=$(ls $PFX/*-nm 2>/dev/null | head -1); [ -n "$NM" ] || NM=$(command -v arm-none-eabi-nm)
+          echo "CRASHLOOKUP sha256 $(sha256sum ${{ env.build_dir }}/zephyr/zmk.uf2)"
+          for a in 0x00059552 0x00059543 0x0005a880 0x0005a873; do
+            echo "CRASHLOOKUP addr $a"; "$A2L" -f -i -C -p -e "$ELF" $a | sed 's/^/CRASHLOOKUP   /'
+          done
+          for r in "0x59500 0x59570" "0x5a830 0x5a8a0"; do
+            set -- $r; echo "CRASHLOOKUP disasm $1-$2"
+            "$OBJ" -d -l --start-address=$1 --stop-address=$2 "$ELF" | sed 's/^/CRASHLOOKUP   /'
+          done
+
       - name: Rename artifacts
         shell: sh -x {0}
         run: |
