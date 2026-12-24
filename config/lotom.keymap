@@ -11,15 +11,31 @@
 #undef ZMK_POINTING_DEFAULT_SCRL_VAL
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 80
 
+&scroll_runtime_input_processor {
+    scale-multiplier = <191>;
+    scale-divisor = <200>; // 0.955
+};
+
 &mouse_runtime_input_processor {
     temp-layer-enabled;
     temp-layer = <1>;
     temp-layer-activation-delay-ms = <0>;
-    temp-layer-deactivation-delay-ms = <400>;
+    temp-layer-deactivation-delay-ms = <200>;
+    scale-multiplier = <104>;
+    scale-divisor = <125>; // 0.832
 };
 
 / {
     behaviors {
+      bottom_rotate: behavior_sensor_rotate_bottom {
+          compatible = "zmk,behavior-runtime-sensor-rotate";
+          label = "ENCODER_BOTTOM";
+          #sensor-binding-cells = <0>;
+          cw-binding = <&kp LA(LG(RIGHT_ARROW))>;
+          ccw-binding = <&kp LA(LG(LEFT_ARROW))>;
+          tap-ms = <20>;
+      };
+
       scroll_up_down: behavior_sensor_rotate_mouse_wheel_up_down {
           compatible = "zmk,behavior-runtime-sensor-rotate";
           label = "ENCODER_MSC_DOWN_UP";
@@ -29,12 +45,12 @@
           tap-ms = <20>;
       };
 
-      bottom_rotate: behavior_sensor_rotate_bottom {
+      bottom_rotate_scroll: behavior_sensor_rotate_bottom_scroll {
           compatible = "zmk,behavior-runtime-sensor-rotate";
-          label = "ENCODER_BOTTOM";
+          label = "ENCODER_BOTTOM_SCROLL";
           #sensor-binding-cells = <0>;
-          cw-binding = <&kp LA(LG(RIGHT_ARROW))>;
-          ccw-binding = <&kp LA(LG(LEFT_ARROW))>;
+          cw-binding = <&kp LG(RIGHT_ARROW)>;
+          ccw-binding = <&kp LG(LEFT_ARROW)>;
           tap-ms = <20>;
       };
     };
@@ -50,6 +66,12 @@
             layers = <0 1>;
             bindings = <&mo 2>;
         };
+
+        // S + D 同時押しで Tab（DYA Studio のバックアップから反映）
+        tab_combo {
+            key-positions = <15 16>;
+            bindings = <&kp TAB>;
+        };
     };
 
     keymap: keymap {
@@ -57,11 +79,11 @@
 
         default_layer {
             bindings = <
-&kp ESCAPE                                                                &kp BACKSPACE
-&kp Q      &kp W         &kp E             &kp R           &kp T        &mo 6                      &kp BACKSLASH      &kp Y            &kp U     &kp I        &kp O         &kp P
-&kp A      &kp S         &kp D             &kp F           &kp G        &mo 6                      &kp BACKSLASH      &kp H            &kp J     &kp K        &kp L         &kp MINUS
-&kp Z      &kp X         &kp C             &kp V           &kp B        &kp LEFT_BRACKET           &kp RIGHT_BRACKET  &kp N            &kp M     &kp COMMA    &kp DOT       &lt 2 SLASH
-&kp LCTRL  &kp LEFT_ALT  &kp LEFT_COMMAND  &kp LEFT_SHIFT  &lt 4 SPACE  &kp LG(SPACE)              &kp ENTER          &lt 3 BACKSPACE                         &lt 2 ESCAPE  &kp RIGHT_BRACKET
+&kp ESCAPE                                                                                                                                                               &kp BACKSPACE
+&kp Q             &kp W             &kp E         &kp R                &kp T        &mo 6                      &mo 6          &kp Y      &kp U  &kp I      &kp O         &kp P
+&kp A             &kp S             &kp D         &kp F                &kp G        &kp LS(LG(S))              &kp MINUS      &kp H      &kp J  &kp K      &kp L         &kp LS(INTERNATIONAL_1)
+&mt LEFT_SHIFT Z  &kp X             &kp C         &kp V                &kp B        &kp SQT                    &kp SEMICOLON  &kp N      &kp M  &kp COMMA  &kp PERIOD    &mt RIGHT_SHIFT SLASH
+&kp LCTRL         &kp LEFT_COMMAND  &kp LEFT_ALT  &kp INTERNATIONAL_4  &lt 4 SPACE  &lt 2 INTERNATIONAL_4      &kp BACKSPACE  &kp ENTER                    &lt 2 ESCAPE  &kp RIGHT_BRACKET
             >;
 
             sensor-bindings = <
@@ -72,11 +94,11 @@
 
         MOUSE {
             bindings = <
-&trans                                                                                                                       &trans
-&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &trans    &trans    &trans    &trans
-&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &trans
-&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &trans    &trans    &trans    &trans
-&kp LCTRL  &kp LEFT_ALT  &kp LEFT_COMMAND  &kp LEFT_SHIFT  &trans  &trans      &trans  &mo 3                       &trans    &trans
+&trans                                                                                                                     &trans
+&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &trans    &trans    &trans  &trans
+&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &mkp MB1  &mkp MB2  &trans  &trans
+&trans     &trans        &trans            &trans          &trans  &trans      &trans  &trans  &mkp MB4  &mkp MB5  &trans  &trans
+&kp LCTRL  &kp LEFT_ALT  &kp LEFT_COMMAND  &kp LEFT_SHIFT  &trans  &trans      &trans  &mo 3                       &trans  &trans
             >;
 
             sensor-bindings = <
@@ -87,26 +109,26 @@
 
         SCROLL {
             bindings = <
-&trans                                                                                          &trans
-&kp ESCAPE  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
-&trans      &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
-&kp F12     &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
-&kp F12     &trans  &trans  &trans  &trans  &trans      &trans  &trans                  &trans  &trans
+&trans                                                                                                                              &trans
+&kp ESCAPE  &kp C_BRIGHTNESS_DEC  &kp UP_ARROW    &kp C_BRIGHTNESS_INC  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
+&trans      &kp LEFT_ARROW        &kp DOWN_ARROW  &kp RIGHT_ARROW       &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
+&kp F12     &trans                &trans          &trans                &trans  &trans      &trans  &trans  &trans  &trans  &trans  &trans
+&kp F12     &trans                &trans          &trans                &trans  &trans      &trans  &trans                  &trans  &trans
             >;
 
             sensor-bindings = <
-                &bottom_rotate
+                &bottom_rotate_scroll
                 &scroll_up_down
             >;
         };
 
         ARROW {
             bindings = <
-&trans                                                                                                                                                                                 &trans
-&kp GRAVE  &kp LC(LS(TAB))         &kp LG(RIGHT)   &kp NUMBER_9             &kp NUMBER_0       &trans      &trans  &trans  &kp RC(LEFT_ARROW)  &kp UP_ARROW      &kp RC(RIGHT_ARROW)  &kp LG(P)
-&kp TAB    &kp LA(LG(LEFT_ARROW))  &kp LG(LEFT)    &kp LG(LA(RIGHT_ARROW))  &kp LEFT_BRACKET   &trans      &trans  &trans  &kp LEFT_ARROW      &kp DOWN_ARROW    &kp RIGHT_ARROW      &kp LG(K)
-&kp LCMD   &kp LG(LS(LEFT_ARROW))  &trans          &kp LG(LS(RIGHT_ARROW))  &kp RIGHT_BRACKET  &trans      &trans  &trans  &trans              &kp LC(UP_ARROW)  &trans               &kp LG(L)
-&trans     &trans                  &trans          &trans                   &trans             &trans      &trans  &trans                                         &trans               &trans
+&trans                                                                                                                                                                                            &trans
+&kp GRAVE         &kp LC(LS(TAB))         &kp LG(RIGHT_ARROW)  &kp NUMBER_9             &kp NUMBER_0       &trans      &trans  &trans  &kp RC(LEFT_ARROW)  &kp UP_ARROW      &kp RC(RIGHT_ARROW)  &kp LG(P)
+&kp TAB           &kp LA(LG(LEFT_ARROW))  &kp LG(LEFT_ARROW)   &kp LA(LG(RIGHT_ARROW))  &kp LEFT_BRACKET   &trans      &trans  &trans  &kp LEFT_ARROW      &kp DOWN_ARROW    &kp RIGHT_ARROW      &kp LG(K)
+&kp LEFT_COMMAND  &kp LS(LG(LEFT_ARROW))  &trans               &kp LS(LG(RIGHT_ARROW))  &kp RIGHT_BRACKET  &trans      &trans  &trans  &trans              &kp LC(UP_ARROW)  &trans               &kp LG(L)
+&trans            &trans                  &trans               &trans                   &trans             &trans      &trans  &trans                                        &trans               &trans
             >;
 
             sensor-bindings = <
@@ -117,11 +139,11 @@
 
         NUM {
             bindings = <
-&trans                                                                                                                                                                  &trans
-&kp GRAVE                &kp NUMBER_7  &kp NUMBER_8  &kp LG(LS(NUMBER_4))  &kp PLUS      &trans      &trans  &kp BACKSLASH    &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp SEMICOLON
-&kp SLASH                &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6          &kp ASTERISK  &trans      &trans  &kp EXCLAMATION  &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6  &kp SQT
-&mt LEFT_SHIFT NUMBER_0  &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3          &kp PERIOD    &trans      &trans  &kp NUMBER_0     &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp EQUAL
-&trans                   &trans        &trans        &trans                &trans        &trans      &trans  &kp LEFT_SHIFT                               &trans        &trans
+&trans                                                                                                                                                                                   &trans
+&kp LS(NUMBER_4)  &kp LS(NUMBER_7)  &kp LS(NUMBER_2)  &kp LS(NUMBER_8)       &kp LS(NUMBER_9)   &trans         &trans         &kp KP_DIVIDE    &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp KP_SUBTRACT
+&kp LEFT_BRACKET  &kp LS(NUMBER_6)  &kp LS(NUMBER_5)  &kp RIGHT_BRACKET      &kp LS(BACKSLASH)  &trans         &kp LS(EQUAL)  &kp KP_MULTIPLY  &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6  &kp KP_PLUS
+&kp LS(NUMBER_3)  &kp LS(NUMBER_1)  &kp LS(SLASH)     &kp LS(RIGHT_BRACKET)  &kp LS(BACKSLASH)  &kp EQUAL      &kp LS(MINUS)  &kp NUMBER_0     &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp PERIOD
+&trans            &trans            &trans            &trans                 &trans             &trans         &trans         &kp LEFT_SHIFT                               &trans        &trans
             >;
 
             sensor-bindings = <
@@ -132,11 +154,11 @@
 
         FUNCTION {
             bindings = <
-&trans                                                                                       &trans
-&trans  &trans  &trans  &trans  &trans  &trans      &trans  &kp F1  &kp F2  &kp F3  &kp F4  &kp F5
-&trans  &trans  &trans  &trans  &trans  &trans      &kp F13  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10
-&trans  &trans  &trans  &trans  &trans  &trans      &trans   &trans  &trans  &trans  &trans  &kp F11
-&trans  &trans  &trans  &trans  &trans  &trans      &trans   &trans                  &trans  &kp F12
+&trans                                                                                        &trans
+&kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6      &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12
+&trans  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans   &trans   &trans
+&trans  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans   &trans   &kp F11
+&trans  &trans  &trans  &trans  &trans  &trans      &trans  &trans                   &trans   &kp F12
             >;
 
             sensor-bindings = <
@@ -147,11 +169,11 @@
 
         BT {
             bindings = <
-&trans                                                                                                                                      &trans
-&kp LG(Q)      &kp LC(W)  &trans     &trans     &trans  &trans      &trans  &bt BT_PRV  &bt BT_NXT  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
-&kp LG(LS(Z))  &trans     &kp LC(C)  &trans     &trans  &trans      &trans  &trans      &trans      &trans        &trans        &trans
-&kp LG(Z)      &kp LG(X)  &kp LG(C)  &kp LG(V)  &trans  &trans      &trans  &trans      &trans      &trans        &trans        &trans
-&studio_unlock &trans     &trans     &trans     &trans  &trans      &trans  &trans                                &trans        &trans
+&trans                                                                                                                      &trans
+&bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &trans      &trans  &none   &none   &none   &none   &trans
+&bt BT_CLR      &trans        &trans        &trans        &trans        &trans      &trans  &trans  &trans  &trans  &trans  &trans
+&bt BT_CLR_ALL  &trans        &trans        &trans        &trans        &trans      &trans  &trans  &trans  &trans  &trans  &trans
+&studio_unlock  &trans        &trans        &trans        &trans        &trans      &trans  &trans                  &trans  &trans
             >;
 
             sensor-bindings = <
