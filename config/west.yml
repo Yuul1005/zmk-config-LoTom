@@ -4,6 +4,8 @@ manifest:
     remote: cormoran
     revision: main
   remotes:
+    - name: lionexile-cpu
+      url-base: https://github.com/lionexile-cpu
     - name: cormoran
       url-base: https://github.com/cormoran
     - name: pukuhei
@@ -58,6 +60,7 @@ manifest:
       import: true
     - name: zmk-feature-runtime-tapdance
       import: true
+    - name: zmk-feature-custom-settings
     # 開発・診断用ビルド（*_develop）でのみ有効化するモジュール
     - name: zmk-feature-kscan-diagnostics
     - name: zmk-module-devtool
@@ -66,5 +69,10 @@ manifest:
     - name: zmk-tom-oled
       remote: pukuhei
       revision: da64fba438d6a4284bb8a1d09bbd5f1fa872b0a0
+    # モッドタップ／レイヤータップの判定値を DYA Studio の詳細設定から変更する
+    # （他の機能モジュールより後に置く）
+    - name: zmk-feature-runtime-holdtap
+      remote: lionexile-cpu
+      revision: e85b6b3532c5617960cdf6dfc0784ab0ff234986
   self:
     path: config
