@@ -60,7 +60,6 @@ manifest:
       import: true
     - name: zmk-feature-runtime-tapdance
       import: true
-    - name: zmk-feature-custom-settings
     # 開発・診断用ビルド（*_develop）でのみ有効化するモジュール
     - name: zmk-feature-kscan-diagnostics
     - name: zmk-module-devtool
