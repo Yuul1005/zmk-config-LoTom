@@ -31,8 +31,8 @@
           compatible = "zmk,behavior-runtime-sensor-rotate";
           label = "ENCODER_BOTTOM";
           #sensor-binding-cells = <0>;
-          cw-binding = <&kp LA(LG(RIGHT_ARROW))>;
-          ccw-binding = <&kp LA(LG(LEFT_ARROW))>;
+          cw-binding = <&kp LG(RIGHT_ARROW)>;
+          ccw-binding = <&kp LG(LEFT_ARROW)>;
           tap-ms = <20>;
       };
 
@@ -42,15 +42,6 @@
           #sensor-binding-cells = <0>;
           cw-binding = <&msc SCRL_DOWN>;
           ccw-binding = <&msc SCRL_UP>;
-          tap-ms = <20>;
-      };
-
-      bottom_rotate_scroll: behavior_sensor_rotate_bottom_scroll {
-          compatible = "zmk,behavior-runtime-sensor-rotate";
-          label = "ENCODER_BOTTOM_SCROLL";
-          #sensor-binding-cells = <0>;
-          cw-binding = <&kp LG(RIGHT_ARROW)>;
-          ccw-binding = <&kp LG(LEFT_ARROW)>;
           tap-ms = <20>;
       };
     };
@@ -117,7 +108,7 @@
             >;
 
             sensor-bindings = <
-                &bottom_rotate_scroll
+                &bottom_rotate
                 &scroll_up_down
             >;
         };
